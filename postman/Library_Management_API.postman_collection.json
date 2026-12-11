@@ -1,0 +1,677 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{token}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Laravel REST API \u2014 Library Management System (Assignment 8).\n\nSetup:\n1. Import this collection AND Library_Management_API.postman_environment.json into Postman.\n2. Select the \"Library Management API - Local\" environment.\n3. Run the requests in order: Register (or Login) first \u2014 the Login/Register test script saves the Sanctum token automatically into {{token}}.\n4. All Categories and Books requests use: Authorization: Bearer {{token}} (already set at folder level).\n\nBase URL default: http://127.0.0.1:8000 (php artisan serve).",
+    "name": "Library Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.environment.set('token', json.data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "name": "Register",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Ahmed Ali\",\n    \"email\": \"ahmed@example.com\",\n    \"password\": \"password123\"\n}"
+            },
+            "description": "Register a new user. Returns user + Sanctum token (saved automatically to {{token}}). If the email already exists, use Login instead (422 = email already taken).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ],
+              "raw": "{{base_url}}/api/register"
+            }
+          }
+        },
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.environment.set('token', json.data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "name": "Login",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"ahmed@example.com\",\n    \"password\": \"password123\"\n}"
+            },
+            "description": "Log in and get a Sanctum token. The test script saves it automatically into {{token}}. Wrong credentials return 422.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ],
+              "raw": "{{base_url}}/api/login"
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "description": "Get the authenticated user's profile. Requires Bearer token. Also available as GET /api/profile.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user"
+              ],
+              "raw": "{{base_url}}/api/user"
+            }
+          }
+        }
+      ],
+      "name": "1. Auth"
+    },
+    {
+      "item": [
+        {
+          "name": "List Categories",
+          "request": {
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "raw": "{{base_url}}/api/categories"
+            }
+          }
+        },
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) { pm.environment.set('category_id', json.data.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "name": "Create Category",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Fantasy\",\n    \"description\": \"Fantasy novels and adventure stories.\"\n}"
+            },
+            "description": "Creates a category and saves its id into {{category_id}} for the next requests. Uses \"Fantasy\" on purpose \u2014 \"Programming\" is already seeded, so creating it would return 422. Duplicate name returns 422.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "raw": "{{base_url}}/api/categories"
+            }
+          }
+        },
+        {
+          "name": "Show Category",
+          "request": {
+            "description": "Show one category with its books. Uses {{category_id}} (default 1 after seeding).",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{category_id}}"
+              ],
+              "raw": "{{base_url}}/api/categories/{{category_id}}"
+            }
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Fantasy & Adventure\",\n    \"description\": \"Updated description: fantasy and adventure books.\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{category_id}}"
+              ],
+              "raw": "{{base_url}}/api/categories/{{category_id}}"
+            }
+          }
+        }
+      ],
+      "name": "2. Categories"
+    },
+    {
+      "item": [
+        {
+          "name": "List Books (Paginated)",
+          "request": {
+            "description": "Paginated list, 10 per page by default. Response data is a Laravel paginator (data, links, meta, total, current_page...).",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books"
+              ],
+              "raw": "{{base_url}}/api/books"
+            }
+          }
+        },
+        {
+          "name": "List Books - Page 2, 2 per page",
+          "request": {
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "2"
+                },
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ],
+              "raw": "{{base_url}}/api/books?per_page=2&page=2"
+            }
+          }
+        },
+        {
+          "name": "Search Books by Title",
+          "request": {
+            "description": "Bonus: partial title search. Try search=Clean or search=Dune.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Laravel"
+                }
+              ],
+              "raw": "{{base_url}}/api/books?search=Laravel"
+            }
+          }
+        },
+        {
+          "name": "Filter Books by Category",
+          "request": {
+            "description": "Bonus: only books of the given category.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "category_id",
+                  "value": "{{category_id}}"
+                }
+              ],
+              "raw": "{{base_url}}/api/books?category_id={{category_id}}"
+            }
+          }
+        },
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) { pm.environment.set('book_id', json.data.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "name": "Create Book",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"The Hobbit\",\n    \"author\": \"J.R.R. Tolkien\",\n    \"price\": 39.99,\n    \"category_id\": {{category_id}}\n}"
+            },
+            "description": "Creates a book and saves its id into {{book_id}}. category_id must exist, otherwise 422.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books"
+              ],
+              "raw": "{{base_url}}/api/books"
+            }
+          }
+        },
+        {
+          "name": "Show Book",
+          "request": {
+            "description": "Show one book with its category.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books",
+                "{{book_id}}"
+              ],
+              "raw": "{{base_url}}/api/books/{{book_id}}"
+            }
+          }
+        },
+        {
+          "name": "Update Book",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"The Hobbit (2nd Edition)\",\n    \"author\": \"J.R.R. Tolkien\",\n    \"price\": 44.99,\n    \"category_id\": {{category_id}}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books",
+                "{{book_id}}"
+              ],
+              "raw": "{{base_url}}/api/books/{{book_id}}"
+            }
+          }
+        },
+        {
+          "name": "Partial Update Book (PATCH)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"price\": 29.99\n}"
+            },
+            "description": "Only the price \u2014 proves PATCH works with a single field (previously returned 422). Uses {{book_id}}.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books",
+                "{{book_id}}"
+              ],
+              "raw": "{{base_url}}/api/books/{{book_id}}"
+            }
+          }
+        },
+        {
+          "name": "Delete Book",
+          "request": {
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books",
+                "{{book_id}}"
+              ],
+              "raw": "{{base_url}}/api/books/{{book_id}}"
+            }
+          }
+        }
+      ],
+      "name": "3. Books"
+    },
+    {
+      "item": [
+        {
+          "name": "Books Without Token (expect 401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Proves the Books API is protected by auth:sanctum. Without a Bearer token Laravel returns 401 Unauthenticated.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books"
+              ],
+              "raw": "{{base_url}}/api/books"
+            }
+          }
+        },
+        {
+          "name": "Categories Without Token (expect 401)",
+          "request": {
+            "description": "Proves the Categories API is also protected by auth:sanctum.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "raw": "{{base_url}}/api/categories"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Show Missing Book (expect 404)",
+          "request": {
+            "description": "A missing book id must return a JSON 404, not an HTML page.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "books",
+                "99999"
+              ],
+              "raw": "{{base_url}}/api/books/99999"
+            }
+          }
+        }
+      ],
+      "name": "4. Negative Test"
+    },
+    {
+      "name": "5. Cleanup",
+      "item": [
+        {
+          "name": "Delete Category",
+          "request": {
+            "description": "Deletes the Fantasy category created earlier in this run. It is in the Cleanup folder on purpose \u2014 deleting it inside the Categories folder would break the Books requests, which use {{category_id}}.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{category_id}}"
+              ],
+              "raw": "{{base_url}}/api/categories/{{category_id}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Logout (run last)",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "description": "Revoke the current token. This request is in the LAST folder on purpose \u2014 running it earlier would revoke the token and make every later request return 401. After logout, run \"Get Profile\" again to see 401.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ],
+              "raw": "{{base_url}}/api/logout"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ]
+}
